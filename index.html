@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Morning Card</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f0ecf6; --bg2:#e2dcee; --ink:#2a2144; --muted:#6d6488; --line:#c9bfdc;
+  --panel:#faf8fd; --gold:#b8913a; --night:#1b1538; --night2:#2d2354; --plum:#4a2f63; --moon:#f3ead2;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --sans:"Jost",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#120d28; --bg2:#1c1540; --ink:#efe7d2; --muted:#a399c2; --line:#3b3166;
+    --panel:#1a1438; --gold:#d6b25e;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#120d28; --bg2:#1c1540; --ink:#efe7d2; --muted:#a399c2; --line:#3b3166;
+  --panel:#1a1438; --gold:#d6b25e;
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;min-height:100%;color:var(--ink);font-family:var(--sans);
+  background:radial-gradient(ellipse at 50% 0%,var(--bg2),var(--bg) 65%);background-color:var(--bg);
+}
+.wrap{max-width:520px;margin:0 auto;padding:28px 20px 56px;text-align:center}
+h1{font-family:var(--serif);font-weight:500;font-size:2.1rem;margin:8px 0 2px;letter-spacing:.01em}
+.date{color:var(--muted);font-size:.95rem;margin:0 0 26px}
+
+/* the card */
+.stage{perspective:1200px;display:flex;justify-content:center}
+.stage .card{box-shadow:0 18px 28px rgba(20,10,50,.45);border-radius:14px}
+.card{
+  position:relative;width:min(74vw,290px);aspect-ratio:2/3.4;border:0;padding:0;background:none;cursor:pointer;
+  transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,.7,.2,1);
+}
+.card.flipped{transform:rotateY(180deg)}
+.card:focus-visible{outline:3px solid var(--gold);outline-offset:6px;border-radius:16px}
+.face{
+  position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  overflow:hidden;border:2px solid var(--gold);
+}
+.back{background:linear-gradient(160deg,var(--night2),var(--night));}
+.back svg{width:100%;height:100%;display:block}
+.front{
+  transform:rotateY(180deg);color:#1f1838;
+  background:radial-gradient(ellipse at 50% 30%,#fbf3dc,var(--moon) 70%);
+  display:flex;flex-direction:column;align-items:center;padding:20px 18px 16px;
+}
+.front::before{content:"";position:absolute;inset:7px;border:1px solid var(--gold);border-radius:9px;pointer-events:none}
+.glyph{width:76px;height:76px;margin:10px 0 6px;flex:none}
+.words{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-style:italic;font-weight:600;line-height:1.22;
+  font-size:clamp(1.15rem,5.4vw,1.5rem);padding:0 6px;text-wrap:balance;
+}
+.stamp{font-size:.74rem;color:#6a5a86;letter-spacing:.04em;flex:none}
+.hint{color:var(--muted);margin:26px 0 0;min-height:1.5em;font-size:1rem}
+
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+button.btn{
+  font:500 .95rem var(--sans);color:var(--ink);background:transparent;border:1px solid var(--line);
+  border-radius:999px;padding:10px 20px;cursor:pointer;min-height:44px;
+}
+button.btn:hover{border-color:var(--gold)}
+button.btn:focus-visible,input:focus-visible,.x:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.btn.solid{background:var(--gold);border-color:var(--gold);color:#1b1538}
+button.btn[hidden]{display:none}
+
+/* deck editor */
+#deck{margin-top:34px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+#deck[hidden]{display:none}
+#deck h2{font-family:var(--serif);font-weight:600;font-size:1.5rem;margin:0 0 4px}
+#deck p.sub{margin:0 0 14px;color:var(--muted);font-size:.92rem}
+.add{display:flex;gap:8px}
+.add input{
+  flex:1;min-width:0;font:400 1rem var(--sans);color:var(--ink);background:transparent;
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;
+}
+ul#list{list-style:none;margin:16px 0 0;padding:0}
+ul#list li{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+ul#list li span{flex:1;font-family:var(--serif);font-size:1.15rem;line-height:1.3}
+.x{
+  flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font-size:1.1rem;cursor:pointer;line-height:1;
+}
+.x:hover{color:var(--ink);border-color:var(--gold)}
+.msg{min-height:1.3em;margin:10px 0 0;font-size:.9rem;color:var(--muted)}
+.foot{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.count{color:var(--muted);font-size:.9rem}
+
+@media (prefers-reduced-motion: reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Your morning card</h1>
+  <p class="date" id="date"></p>
+
+  <div class="stage">
+    <div class="card" id="card" role="button" tabindex="0" aria-label="Draw today’s card" aria-pressed="false">
+      <div class="face back" aria-hidden="true">
+        <svg viewBox="0 0 200 340" fill="none" stroke="#d6b25e" stroke-width="1.2">
+          <rect x="12" y="12" width="176" height="316" rx="8"/>
+          <rect x="20" y="20" width="160" height="300" rx="5" stroke-opacity=".5"/>
+          <g transform="translate(100 170)">
+            <circle r="70"/><circle r="58" stroke-opacity=".5"/><circle r="30"/>
+            <g id="rays"></g>
+            <path d="M0-22 5-5 22 0 5 5 0 22-5 5-22 0-5-5Z" fill="#d6b25e" fill-opacity=".85"/>
+          </g>
+          <g id="corners" stroke-opacity=".8">
+            <path d="M36 52q14-14 28 0M36 52q14 14 28 0"/><path d="M136 52q14-14 28 0M136 52q14 14 28 0"/>
+            <path d="M36 288q14-14 28 0M36 288q14 14 28 0"/><path d="M136 288q14-14 28 0M136 288q14 14 28 0"/>
+          </g>
+        </svg>
+      </div>
+      <div class="face front">
+        <svg class="glyph" id="glyph" viewBox="0 0 100 100" fill="none" stroke="#b8913a" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"></svg>
+        <div class="words" id="words"></div>
+        <div class="stamp" id="stamp"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="hint" id="hint">Take a breath, then tap the card.</p>
+
+  <div class="row">
+    <button class="btn" id="again" hidden>Draw another</button>
+    <button class="btn solid" id="edit">Edit deck</button>
+  </div>
+
+  <section id="deck" hidden aria-label="Edit deck">
+    <h2>Your deck</h2>
+    <p class="sub">Add affirmations you want to hear. Remove the ones that don’t fit.</p>
+    <div class="add">
+      <input id="newText" type="text" maxlength="120" placeholder="I am allowed to take up space." aria-label="New affirmation">
+      <button class="btn solid" id="addBtn">Add card</button>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+    <ul id="list"></ul>
+    <div class="foot">
+      <span class="count" id="count"></span>
+      <button class="btn" id="reset">Restore starter deck</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var STARTER = [
+    "I begin today with a calm mind and an open heart.",
+    "I am enough, exactly as I am right now.",
+    "I trust myself to handle whatever the day brings.",
+    "Small steps still move me forward.",
+    "I choose kindness, starting with how I speak to myself.",
+    "I have everything I need to begin.",
+    "My energy is mine to protect and to spend well.",
+    "I welcome good things into my day.",
+    "I can do hard things, one moment at a time.",
+    "Today I make room for rest and for joy.",
+    "I am growing, even when I can’t see it.",
+    "I let go of what I can’t control."
+  ];
+  var KEY_DECK = "morningcard:deck", KEY_DRAW = "morningcard:draw";
+  var deck = load(KEY_DECK, null);
+  if (!Array.isArray(deck) || !deck.length) deck = STARTER.slice();
+
+  function load(k, fb){
+    try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch(e){ return fb; }
+  }
+  function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+
+  var $ = function(id){ return document.getElementById(id); };
+  var card = $("card"), words = $("words"), hint = $("hint"), again = $("again");
+  var today = new Date();
+  var dayKey = today.getFullYear() + "-" + (today.getMonth()+1) + "-" + today.getDate();
+  $("date").textContent = today.toLocaleDateString(undefined, {weekday:"long", month:"long", day:"numeric"});
+  $("stamp").textContent = today.toLocaleDateString(undefined, {month:"short", day:"numeric", year:"numeric"});
+
+  /* back-of-card rays */
+  var rays = "";
+  for (var i = 0; i < 16; i++) {
+    var a = i * Math.PI / 8, r1 = 36, r2 = i % 2 ? 50 : 56;
+    rays += '<path d="M' + (Math.cos(a)*r1).toFixed(1) + ' ' + (Math.sin(a)*r1).toFixed(1) + 'L' + (Math.cos(a)*r2).toFixed(1) + ' ' + (Math.sin(a)*r2).toFixed(1) + '"/>';
+  }
+  $("rays").innerHTML = rays;
+
+  /* glyphs: picked by the words, so a card keeps its symbol */
+  var GLYPHS = [
+    '<circle cx="50" cy="50" r="16"/><path d="M50 8v14M50 78v14M8 50h14M78 50h14M20 20l10 10M70 70l10 10M80 20L70 30M30 70L20 80"/>',
+    '<path d="M62 14a36 36 0 1 0 24 56A30 30 0 0 1 62 14Z"/><circle cx="78" cy="26" r="2.5"/>',
+    '<path d="M50 8l9 28 28 9-28 9-9 28-9-28-28-9 28-9Z"/>',
+    '<path d="M8 50q42-46 84 0-42 46-84 0Z"/><circle cx="50" cy="50" r="13"/><circle cx="50" cy="50" r="4"/>',
+    '<circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="24"/><path d="M50 12v76M12 50h76" stroke-opacity=".5"/>',
+    '<path d="M50 90C28 70 22 46 50 10c28 36 22 60 0 80ZM50 90C30 84 12 66 14 42c18 4 30 20 36 48ZM50 90c20-6 38-24 36-48-18 4-30 20-36 48Z"/>'
+  ];
+  function hash(s){ var h = 0; for (var i = 0; i < s.length; i++) h = (h*31 + s.charCodeAt(i)) >>> 0; return h; }
+  function show(text){
+    words.textContent = text;
+    $("glyph").innerHTML = GLYPHS[hash(text) % GLYPHS.length];
+  }
+
+  /* today's card: same all day, chosen by date */
+  function pickToday(){
+    var saved = load(KEY_DRAW, null);
+    if (saved && saved.day === dayKey && deck.indexOf(saved.text) > -1) return saved.text;
+    var t = deck[hash(dayKey) % deck.length];
+    save(KEY_DRAW, {day: dayKey, text: t});
+    return t;
+  }
+  var current = pickToday();
+  show(current);
+
+  function flip(open){
+    card.classList.toggle("flipped", open);
+    card.setAttribute("aria-pressed", open ? "true" : "false");
+    again.hidden = !open;
+    hint.textContent = open ? "Read it aloud once, slowly. Then carry it with you." : "Take a breath, then tap the card.";
+  }
+  function reveal(){ if (!card.classList.contains("flipped")) { flip(true); } }
+  card.addEventListener("click", reveal);
+  card.addEventListener("keydown", function(e){
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); reveal(); }
+  });
+
+  again.addEventListener("click", function(){
+    flip(false);
+    var delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700;
+    setTimeout(function(){
+      var pool = deck.filter(function(t){ return t !== current; });
+      if (pool.length) current = pool[Math.floor(Math.random() * pool.length)];
+      save(KEY_DRAW, {day: dayKey, text: current});
+      show(current);
+      hint.textContent = "Tap the card to reveal it.";
+    }, delay);
+  });
+
+  /* deck editor */
+  var deckEl = $("deck"), editBtn = $("edit"), msg = $("msg");
+  editBtn.addEventListener("click", function(){
+    var open = deckEl.hidden;
+    deckEl.hidden = !open;
+    editBtn.textContent = open ? "Close deck" : "Edit deck";
+    if (open) { render(); deckEl.scrollIntoView({behavior:"smooth", block:"start"}); }
+  });
+
+  function persist(){ save(KEY_DECK, deck); }
+  function render(){
+    var ul = $("list"); ul.innerHTML = "";
+    deck.forEach(function(t, i){
+      var li = document.createElement("li");
+      var s = document.createElement("span"); s.textContent = t;
+      var b = document.createElement("button");
+      b.className = "x"; b.type = "button"; b.textContent = "×";
+      b.setAttribute("aria-label", "Remove: " + t);
+      b.addEventListener("click", function(){ removeAt(i); });
+      li.appendChild(s); li.appendChild(b); ul.appendChild(li);
+    });
+    $("count").textContent = deck.length + (deck.length === 1 ? " card" : " cards") + " in your deck";
+  }
+  function removeAt(i){
+    if (deck.length <= 1) { msg.textContent = "Keep at least one card in your deck."; return; }
+    var gone = deck.splice(i, 1)[0];
+    persist(); msg.textContent = "Removed.";
+    if (gone === current) {
+      current = deck[hash(dayKey) % deck.length];
+      save(KEY_DRAW, {day: dayKey, text: current});
+      show(current);
+    }
+    render();
+  }
+  function add(){
+    var inp = $("newText"), t = inp.value.trim();
+    if (!t) { msg.textContent = "Write an affirmation first."; inp.focus(); return; }
+    if (deck.indexOf(t) > -1) { msg.textContent = "That card is already in your deck."; return; }
+    deck.unshift(t); persist(); inp.value = ""; msg.textContent = "Card added."; render(); inp.focus();
+  }
+  $("addBtn").addEventListener("click", add);
+  $("newText").addEventListener("keydown", function(e){ if (e.key === "Enter") add(); });
+  $("reset").addEventListener("click", function(){
+    deck = STARTER.slice(); persist();
+    if (deck.indexOf(current) < 0) { current = deck[hash(dayKey) % deck.length]; save(KEY_DRAW, {day: dayKey, text: current}); show(current); }
+    msg.textContent = "Starter deck restored."; render();
+  });
+})();
+</script>
+</body>
+</html>
